@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: effort-tracker-postgres
+    environment:
+      POSTGRES_DB: effort_tracker
+      POSTGRES_USER: effort_tracker
+      POSTGRES_PASSWORD: effort_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - effort-tracker-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  effort-tracker-postgres-data:
