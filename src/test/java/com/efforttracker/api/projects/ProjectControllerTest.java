@@ -70,6 +70,18 @@ class ProjectControllerTest extends IntegrationTest {
     }
 
     @Test
+    void anyAuthenticatedPersonCanFetchOneProjectById() {
+        Person member = testDataFactory.createPerson(PersonRole.MEMBER);
+        Project project = testDataFactory.createProjectNamed("Fetch Me");
+
+        ResponseEntity<ProjectResponse> response = restTemplate.exchange(
+                "/api/projects/" + project.getId(), HttpMethod.GET, new HttpEntity<>(authHeaders(member)), ProjectResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().name()).isEqualTo("Fetch Me");
+    }
+
+    @Test
     void anyAuthenticatedPersonCanListProjects() {
         Person member = testDataFactory.createPerson(PersonRole.MEMBER);
         testDataFactory.createProject();

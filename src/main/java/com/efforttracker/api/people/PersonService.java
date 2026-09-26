@@ -27,6 +27,11 @@ public class PersonService {
         return personRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public PersonResponse getById(Long id) {
+        return toResponse(getOrThrow(id));
+    }
+
     @Transactional
     public PersonResponse create(PersonCreateRequest request) {
         if (personRepository.findByEmailIgnoreCase(request.email()).isPresent()) {

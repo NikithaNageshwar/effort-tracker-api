@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/time-entries")
@@ -32,6 +33,18 @@ public class TimeEntryController {
     public TimeEntryController(TimeEntryService timeEntryService, WeekService weekService) {
         this.timeEntryService = timeEntryService;
         this.weekService = weekService;
+    }
+
+    // Arbitrary date range, not just one week - "a member looks back over
+    // their own history ... across any stretch of dates they choose."
+    // Always self; a manager reviewing someone else's week uses the
+    // per-person week endpoints instead.
+    @GetMapping
+    public List<TimeEntryResponse> history(
+            @AuthenticationPrincipal AuthenticatedPerson principal,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return timeEntryService.history(principal.getId(), from, to);
     }
 
     @GetMapping("/week")

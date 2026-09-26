@@ -27,6 +27,11 @@ public class TaskService {
         return taskRepository.findByProjectId(projectId).stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public TaskResponse getById(Long projectId, Long taskId) {
+        return toResponse(findOnProjectOrThrow(projectId, taskId));
+    }
+
     @Transactional
     public TaskResponse create(Long projectId, TaskCreateRequest request) {
         Project project = projectService.getActiveOrThrow(projectId);

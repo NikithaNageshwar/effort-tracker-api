@@ -24,6 +24,12 @@ public class ProjectService {
         return projectRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public ProjectResponse getById(Long id) {
+        return toResponse(projectRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Project " + id + " not found")));
+    }
+
     @Transactional
     public ProjectResponse create(ProjectCreateRequest request) {
         if (projectRepository.existsByNameIgnoreCase(request.name())) {

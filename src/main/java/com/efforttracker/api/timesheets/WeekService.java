@@ -1,5 +1,6 @@
 package com.efforttracker.api.timesheets;
 
+import com.efforttracker.api.common.Weeks;
 import com.efforttracker.api.common.exception.ConflictException;
 import com.efforttracker.api.common.exception.ForbiddenException;
 import com.efforttracker.api.common.exception.NotFoundException;
@@ -142,7 +143,7 @@ public class WeekService {
     // the week an entry's date falls in must be OPEN or SENT_BACK.
     @Transactional(readOnly = true)
     public void assertEditable(Long personId, LocalDate entryDate) {
-        LocalDate weekStart = mondayOf(entryDate);
+        LocalDate weekStart = Weeks.mondayOf(entryDate);
         Week week = weekRepository.findByPersonIdAndWeekStart(personId, weekStart).orElse(null);
         if (week != null && (week.getState() == WeekState.SUBMITTED || week.getState() == WeekState.AGREED)) {
             throw new ConflictException(
@@ -180,10 +181,6 @@ public class WeekService {
         if (weekStart.getDayOfWeek() != DayOfWeek.MONDAY) {
             throw new ValidationException("weekStart must be a Monday");
         }
-    }
-
-    private LocalDate mondayOf(LocalDate date) {
-        return date.minusDays(date.getDayOfWeek().getValue() - 1L);
     }
 
     private TimeEntryResponse toResponse(TimeEntry entry) {

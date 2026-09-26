@@ -34,6 +34,11 @@ public class TeamController {
         return teamService.list();
     }
 
+    @GetMapping("/{id}")
+    public TeamResponse get(@PathVariable Long id) {
+        return teamService.getById(id);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)

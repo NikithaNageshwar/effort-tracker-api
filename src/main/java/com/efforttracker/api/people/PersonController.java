@@ -17,9 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-// Minimal admin CRUD for now - just enough to create members/managers and
-// assign them to teams so the weekly cycle can be tested. Full people
-// management (self-service profile, richer admin screens) is stage 4.
+// Deactivation via active=false is the only removal path - never a hard
+// delete, so a person's recorded history is never erased once they leave.
 @RestController
 @RequestMapping("/api/people")
 @PreAuthorize("hasRole('ADMIN')")
@@ -34,6 +33,11 @@ public class PersonController {
     @GetMapping
     public List<PersonResponse> list() {
         return personService.list();
+    }
+
+    @GetMapping("/{id}")
+    public PersonResponse get(@PathVariable Long id) {
+        return personService.getById(id);
     }
 
     @PostMapping

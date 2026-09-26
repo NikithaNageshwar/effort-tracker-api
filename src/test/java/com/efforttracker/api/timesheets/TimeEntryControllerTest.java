@@ -103,6 +103,30 @@ class TimeEntryControllerTest extends IntegrationTest {
     }
 
     @Test
+    void historyReturnsEntriesAcrossAnArbitraryDateRangeNotJustOneWeek() {
+        Person member = testDataFactory.createPerson(PersonRole.MEMBER);
+        Project project = testDataFactory.createProject();
+        Task task = testDataFactory.createTask(project);
+        HttpHeaders headers = authHeaders(member);
+
+        LocalDate monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate twoWeeksAgo = monday.minusWeeks(2);
+        restTemplate.exchange("/api/time-entries", HttpMethod.POST,
+                new HttpEntity<>(new TimeEntryRequest(twoWeeksAgo, project.getId(), task.getId(), new BigDecimal("2.00"), "old work", WorkState.FINISHED), headers),
+                TimeEntryResponse.class);
+        restTemplate.exchange("/api/time-entries", HttpMethod.POST,
+                new HttpEntity<>(new TimeEntryRequest(monday, project.getId(), task.getId(), new BigDecimal("3.00"), "recent work", WorkState.FINISHED), headers),
+                TimeEntryResponse.class);
+
+        ResponseEntity<TimeEntryResponse[]> response = restTemplate.exchange(
+                "/api/time-entries?from=" + twoWeeksAgo + "&to=" + monday.plusDays(6), HttpMethod.GET,
+                new HttpEntity<>(headers), TimeEntryResponse[].class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(2);
+    }
+
+    @Test
     void weekStartMustBeAMonday() {
         Person member = testDataFactory.createPerson(PersonRole.MEMBER);
         LocalDate tuesday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.TUESDAY));

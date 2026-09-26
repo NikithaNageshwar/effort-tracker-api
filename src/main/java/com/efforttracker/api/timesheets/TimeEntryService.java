@@ -1,6 +1,7 @@
 package com.efforttracker.api.timesheets;
 
 import com.efforttracker.api.common.exception.NotFoundException;
+import com.efforttracker.api.common.exception.ValidationException;
 import com.efforttracker.api.people.PersonRepository;
 import com.efforttracker.api.projects.Project;
 import com.efforttracker.api.projects.ProjectService;
@@ -11,6 +12,9 @@ import com.efforttracker.api.timesheets.dto.TimeEntryRequest;
 import com.efforttracker.api.timesheets.dto.TimeEntryResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class TimeEntryService {
@@ -96,6 +100,18 @@ public class TimeEntryService {
         copy.setWorkState(source.getWorkState());
 
         return toResponse(timeEntryRepository.save(copy));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TimeEntryResponse> history(Long personId, LocalDate from, LocalDate to) {
+        if (to.isBefore(from)) {
+            throw new ValidationException("'to' must not be before 'from'");
+        }
+        return timeEntryRepository
+                .findByPersonIdAndEntryDateBetweenOrderByEntryDateAscIdAsc(personId, from, to)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Looking up by (id, personId) together, rather than by id and then

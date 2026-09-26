@@ -32,6 +32,11 @@ public class ProjectController {
         return projectService.list();
     }
 
+    @GetMapping("/{id}")
+    public ProjectResponse get(@PathVariable Long id) {
+        return projectService.getById(id);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)

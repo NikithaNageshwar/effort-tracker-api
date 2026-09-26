@@ -32,6 +32,11 @@ public class TaskController {
         return taskService.list(projectId);
     }
 
+    @GetMapping("/{taskId}")
+    public TaskResponse get(@PathVariable Long projectId, @PathVariable Long taskId) {
+        return taskService.getById(projectId, taskId);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)

@@ -45,6 +45,19 @@ class TeamControllerTest extends IntegrationTest {
     }
 
     @Test
+    void anyAuthenticatedPersonCanFetchOneTeamById() {
+        Person member = testDataFactory.createPerson(PersonRole.MEMBER);
+        Person manager = testDataFactory.createPerson(PersonRole.MEMBER);
+        Team team = testDataFactory.createTeam(manager);
+
+        ResponseEntity<TeamResponse> response = restTemplate.exchange(
+                "/api/teams/" + team.getId(), HttpMethod.GET, new HttpEntity<>(authHeaders(member)), TeamResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().id()).isEqualTo(team.getId());
+    }
+
+    @Test
     void nonAdminCannotCreateATeam() {
         Person member = testDataFactory.createPerson(PersonRole.MEMBER);
         Person manager = testDataFactory.createPerson(PersonRole.MEMBER);

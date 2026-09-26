@@ -33,6 +33,11 @@ public class TeamService {
         return teamRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public TeamResponse getById(Long id) {
+        return toResponse(getOrThrow(id));
+    }
+
     @Transactional
     public TeamResponse create(TeamCreateRequest request) {
         if (teamRepository.existsByNameIgnoreCase(request.name())) {

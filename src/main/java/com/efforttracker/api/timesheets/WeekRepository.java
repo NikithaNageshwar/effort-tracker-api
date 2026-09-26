@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface WeekRepository extends JpaRepository<Week, Long> {
     Optional<Week> findByPersonIdAndWeekStart(Long personId, LocalDate weekStart);
     List<Week> findByPersonIdInAndWeekStart(List<Long> personIds, LocalDate weekStart);
+    List<Week> findByPersonIdInAndWeekStartIn(List<Long> personIds, List<LocalDate> weekStarts);
 }

@@ -49,6 +49,18 @@ class PersonControllerTest extends IntegrationTest {
     }
 
     @Test
+    void adminCanFetchOnePersonById() {
+        Person admin = testDataFactory.createPerson(PersonRole.ADMIN);
+        Person target = testDataFactory.createPerson(PersonRole.MEMBER);
+
+        ResponseEntity<PersonResponse> response = restTemplate.exchange(
+                "/api/people/" + target.getId(), HttpMethod.GET, new HttpEntity<>(authHeaders(admin)), PersonResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().id()).isEqualTo(target.getId());
+    }
+
+    @Test
     void creatingAPersonWithADuplicateEmailIsRejected() {
         Person admin = testDataFactory.createPerson(PersonRole.ADMIN);
         Person existing = testDataFactory.createPerson(PersonRole.MEMBER);
