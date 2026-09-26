@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    # A dedicated local Postgres database, separate from the dev one, wiped
+    # clean before every test by IntegrationTest. Used instead of
+    # Testcontainers for now since Docker isn't available on this machine -
+    # switching to Testcontainers-based database is a config-only change
+    # later, tests are unaffected either way.
+    url: jdbc:postgresql://localhost:5432/effort_tracker_test
+    username: effort_tracker
+    password: effort_tracker

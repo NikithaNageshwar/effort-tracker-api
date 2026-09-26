@@ -2,6 +2,13 @@ spring:
   application:
     name: effort-tracker-api
 
+  jackson:
+    mapper:
+      # "member" or "MEMBER", "finished" or "FINISHED" - both accepted on
+      # enum fields (role, workState, etc.), so a stray lowercase value from
+      # a manual Swagger test (or a frontend bug later) doesn't 400.
+      accept-case-insensitive-enums: true
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/effort_tracker}
     username: ${DB_USERNAME:effort_tracker}
@@ -23,6 +30,13 @@ server:
 jwt:
   secret: ${JWT_SECRET:change-this-in-every-environment-it-is-not-a-real-default}
   expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+
+app:
+  admin-seed:
+    email: ${ADMIN_SEED_EMAIL:admin@effort-tracker.local}
+    password: ${ADMIN_SEED_PASSWORD:ChangeMe123!}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
 
 springdoc:
   swagger-ui:
